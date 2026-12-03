@@ -94,6 +94,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.synapse_workspaces : (
+        (can(regex("^[a-z0-9]([a-z0-9-]{0,48}[a-z0-9])?$", v.name))) && (!can(regex("-ondemand", v.name)))
+      )
+    ])
+    error_message = "all of: must start and end with a letter or number, can contain only lowercase letters, numbers or hyphens, and be between 1 and 50 characters long; must not contain the string '-ondemand'"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.synapse_workspaces : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -118,6 +126,30 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.synapse_workspaces : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.synapse_workspaces : (
+        v.sql_administrator_login == null || (can(regex("^[a-zA-Z][a-zA-Z\\d-]{0,127}$", v.sql_administrator_login)))
+      )
+    ])
+    error_message = "can contain only letters, numbers, or dashes, must start with a letter, The value must be between 1 and 128 characters long"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.synapse_workspaces : (
+        v.identity == null || (contains(["UserAssigned", "SystemAssigned", "SystemAssigned, UserAssigned"], v.identity.type))
+      )
+    ])
+    error_message = "must be one of: UserAssigned, SystemAssigned, SystemAssigned, UserAssigned"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.synapse_workspaces : (
         v.managed_resource_group_name == null || (length(v.managed_resource_group_name) <= 90)
       )
     ])
@@ -138,6 +170,14 @@ EOT
       )
     ])
     error_message = "[from resourcegroups.ValidateName: invalid when len(value) == 0]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.synapse_workspaces : (
+        v.managed_resource_group_name == null || (can(regex("^[-\\w._()]+$", v.managed_resource_group_name)))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
   }
   validation {
     condition = alltrue([
@@ -182,6 +222,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.synapse_workspaces : (
+        v.azure_devops_repo == null || (can(regex("^\\/(.*\\/?)*$", v.azure_devops_repo.root_folder)))
+      )
+    ])
+    error_message = "Root folder must start with '/' and needs to be a valid git path"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.synapse_workspaces : (
         v.azure_devops_repo == null || (v.azure_devops_repo.tenant_id == null || (can(regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$", v.azure_devops_repo.tenant_id))))
       )
     ])
@@ -222,11 +270,19 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.synapse_workspaces : (
+        v.github_repo == null || (can(regex("^\\/(.*\\/?)*$", v.github_repo.root_folder)))
+      )
+    ])
+    error_message = "Root folder must start with '/' and needs to be a valid git path"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.synapse_workspaces : (
         v.tags == null || (length(v.tags) <= 50)
       )
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 21 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 14 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
