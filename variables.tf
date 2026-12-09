@@ -17,8 +17,8 @@ Optional:
     - purview_id
     - sql_administrator_login
     - sql_administrator_login_password
-    - sql_administrator_login_password_key_vault_id (alternative to sql_administrator_login_password - read from Key Vault instead)
-    - sql_administrator_login_password_key_vault_secret_name (alternative to sql_administrator_login_password - read from Key Vault instead)
+    - sql_administrator_login_password_key_vault_id (with sql_administrator_login_password_key_vault_secret_name, reads sql_administrator_login_password from Key Vault instead)
+    - sql_administrator_login_password_key_vault_secret_name (with sql_administrator_login_password_key_vault_id, reads sql_administrator_login_password from Key Vault instead)
     - sql_identity_control_enabled
     - tags
     - azure_devops_repo (block):
@@ -43,6 +43,11 @@ Optional:
     - identity (block):
         - identity_ids (optional)
         - type (required)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -89,6 +94,12 @@ EOT
     identity = optional(object({
       identity_ids = optional(set(string))
       type         = string
+    }))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
     }))
   }))
   validation {
