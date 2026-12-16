@@ -105,6 +105,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.synapse_workspaces : (
+        (v.sql_administrator_login_password_key_vault_id == null) == (v.sql_administrator_login_password_key_vault_secret_name == null)
+      )
+    ])
+    error_message = "must set both sql_administrator_login_password_key_vault_id and sql_administrator_login_password_key_vault_secret_name, or neither"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.synapse_workspaces : (
         (can(regex("^[a-z0-9]([a-z0-9-]{0,48}[a-z0-9])?$", v.name))) && (!can(regex("-ondemand", v.name)))
       )
     ])
@@ -145,6 +153,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.synapse_workspaces : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.synapse_workspaces : (
         v.sql_administrator_login == null || (can(regex("^[a-zA-Z][a-zA-Z\\d-]{0,127}$", v.sql_administrator_login)))
       )
     ])
@@ -153,10 +169,26 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.synapse_workspaces : (
+        v.compute_subnet_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.compute_subnet_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.synapse_workspaces : (
         v.identity == null || (contains(["UserAssigned", "SystemAssigned", "SystemAssigned, UserAssigned"], v.identity.type))
       )
     ])
-    error_message = "must be one of: UserAssigned, SystemAssigned, SystemAssigned, UserAssigned"
+    error_message = "must be one of: \"UserAssigned\", \"SystemAssigned\", \"SystemAssigned, UserAssigned\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.synapse_workspaces : (
+        v.identity == null || (v.identity.identity_ids == null || (alltrue([for x in v.identity.identity_ids : can(regex("^(/[^/]+/[^/]+)+$", x))])))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -289,11 +321,19 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.synapse_workspaces : (
+        v.purview_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.purview_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.synapse_workspaces : (
         v.tags == null || (length(v.tags) <= 50)
       )
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 14 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 7 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
